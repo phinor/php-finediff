@@ -110,7 +110,8 @@ class Parser implements ParserInterface
         // Parse the two string
         $this->process($fromText, $toText);
 
-        // Return processed diff
+        // Return processed diff in an object of its own, so that an earlier result does not change
+        $this->operationCodes = clone $this->operationCodes;
         $this->operationCodes->setOperationCodes($this->edits);
 
         return $this->operationCodes;
