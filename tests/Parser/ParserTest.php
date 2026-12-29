@@ -70,4 +70,16 @@ class ParserTest extends TestCase
 
         $this->assertTrue(true);
     }
+
+    public function testParseKeepsEarlierResult()
+    {
+        $first = $this->parser->parse('one', 'two');
+        $before = $first->generate();
+
+        $second = $this->parser->parse('Hello worlds', 'Hello2 world');
+
+        $this->assertSame($before, $first->generate());
+        $this->assertNotSame($first, $second);
+        $this->assertSame($second, $this->parser->getOperationCodes());
+    }
 }

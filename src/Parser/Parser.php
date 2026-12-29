@@ -110,7 +110,8 @@ class Parser implements ParserInterface
         // Parse the two string
         $this->process($fromText, $toText);
 
-        // Return processed diff
+        // Return processed diff in an object of its own, so that an earlier result does not change
+        $this->operationCodes = clone $this->operationCodes;
         $this->operationCodes->setOperationCodes($this->edits);
 
         return $this->operationCodes;
@@ -341,7 +342,7 @@ class Parser implements ParserInterface
                     $toCopyStartMax = $toSegmentEnd - $copyLen;
 
                     while ($toCopyStart <= $toCopyStartMax) {
-                        $fromCopyStart = mb_strpos(mb_substr($fromText, $fromSegmentStart, $fromSegmentLen), substr($toText, $toCopyStart, $copyLen));
+                        $fromCopyStart = mb_strpos(mb_substr($fromText, $fromSegmentStart, $fromSegmentLen), mb_substr($toText, $toCopyStart, $copyLen));
 
                         if ($fromCopyStart !== false) {
                             $fromCopyStart += $fromSegmentStart;
@@ -361,7 +362,7 @@ class Parser implements ParserInterface
                     $fromCopyStartMax = $fromSegmentEnd - $copyLen;
 
                     while ($fromCopyStart <= $fromCopyStartMax) {
-                        $toCopyStart = mb_strpos(mb_substr($toText, $toSegmentStart, $toSegmentLen), substr($fromText, $fromCopyStart, $copyLen));
+                        $toCopyStart = mb_strpos(mb_substr($toText, $toSegmentStart, $toSegmentLen), mb_substr($fromText, $fromCopyStart, $copyLen));
 
                         if ($toCopyStart !== false) {
                             $toCopyStart += $toSegmentStart;
@@ -396,7 +397,7 @@ class Parser implements ParserInterface
      * Efficiently fragment the text into an array according to specified delimiters.
      *
      * No delimiters means fragment into single character. The array indices are the offset of the fragments into
-     * the input string. A sentinel empty fragment is always added at the end.
+     * the input string, in characters. A sentinel empty fragment is always added at the end.
      * Careful: No check is performed as to the validity of the delimiters.
      *
      * @param string $text
@@ -416,6 +417,9 @@ class Parser implements ParserInterface
         }
 
         $fragments = [];
+        $offset = 0;
+
+        // strcspn() and strspn() work in bytes. The delimiters are ASCII, so a cut never splits a UTF-8 character.
         $start = 0;
         $end = 0;
 
@@ -427,11 +431,13 @@ class Parser implements ParserInterface
                 break;
             }
 
-            $fragments[$start] = mb_substr($text, $start, $end - $start);
+            $fragment = substr($text, $start, $end - $start);
+            $fragments[$offset] = $fragment;
+            $offset += mb_strlen($fragment);
             $start = $end;
         }
 
-        $fragments[$start] = '';
+        $fragments[$offset] = '';
 
         return $fragments;
     }
