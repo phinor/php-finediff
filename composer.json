@@ -17,6 +17,9 @@
         {
             "name": "Igor Finagin",
             "email": "igor@finag.in"
+        },
+        {
+            "name": "Philip Norton",
         }
     ],
     "type": "library",
